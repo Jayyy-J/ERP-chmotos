@@ -1,0 +1,25 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Registro de Empleados{% endblock %}
+
+{% block page_title %}Registro de Nuevos Empleados{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Creación de Cuentas de Empleado</h5>
+        <p>
+            En este sistema, la creación de nuevos usuarios (empleados) no es un registro público.
+        </p>
+        <p>
+            Para crear un nuevo empleado, un usuario con el rol de <strong>Dueño</strong> o <strong>Administrador de Local</strong> debe hacerlo desde el panel de administración o desde la sección de "Gestión de Empleados".
+        </p>
+        <p>
+            Esto garantiza que solo el personal autorizado pueda crear cuentas nuevas en el sistema.
+        </p>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary">Volver al Dashboard</a>
+    </div>
+</div>
+
+{% endblock %}

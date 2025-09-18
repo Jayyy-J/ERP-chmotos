@@ -1,0 +1,174 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Dashboard - ERP Mi Negocio{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+    <!-- Fila de bienvenida -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">¡Bienvenido de nuevo, {{ usuario.first_name|default:usuario.username }}!</h5>
+                    <p class="card-text">Este es tu panel de control. Desde aquí puedes acceder a todas las funcionalidades según tu rol.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenido específico por rol -->
+    {% if usuario.rol %}
+        <!-- === VISTA PARA EL DUEÑO === -->
+        {% if usuario.rol.nombre == 'Dueño' %}
+            <div class="row">
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-primary">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-cash-stack"></i> Ventas Totales</h5>
+                            <p class="card-text fs-4">${{ total_ventas|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-info">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-people"></i> Clientes Registrados</h5>
+                            <p class="card-text fs-4">{{ total_clientes }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-success">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-shop"></i> Sucursales Activas</h5>
+                            <p class="card-text fs-4">{{ total_sucursales }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-warning">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-box-seam"></i> Productos Bajos de Stock</h5>
+                            <p class="card-text fs-4">{{ productos_poco_stock }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Ventas por Sucursal</h5>
+                            <canvas id="ventasSucursalChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- === VISTA PARA ADMINISTRADOR DE LOCAL === -->
+        {% if usuario.rol.nombre == 'Administrador de Local' %}
+            <div class="row">
+                 <div class="col-md-4 mb-4">
+                    <div class="card text-white bg-primary">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-cash-stack"></i> Ventas de {{ sucursal.nombre }}</h5>
+                            <p class="card-text fs-4">${{ total_ventas_sucursal|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="col-md-4 mb-4">
+                    <div class="card text-white bg-info">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-people"></i> Clientes en esta Sucursal</h5>
+                            <p class="card-text fs-4">{{ total_clientes_sucursal }}</p>
+                        </div>
+                    </div>
+                </div>
+                 <div class="col-md-4 mb-4">
+                    <div class="card text-white bg-danger">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-tools"></i> Órdenes de Taller Abiertas</h5>
+                            <p class="card-text fs-4">{{ ordenes_trabajo_abiertas }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- === VISTA PARA ASESOR === -->
+        {% if usuario.rol.nombre == 'Asesor' %}
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-file-earmark-text"></i> Mis Cotizaciones Pendientes</h5>
+                            <p class="card-text fs-4">{{ mis_cotizaciones_pendientes }}</p>
+                            <a href="#" class="btn btn-primary">Ver Cotizaciones</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-check-circle"></i> Mis Ventas del Mes</h5>
+                            <p class="card-text fs-4">{{ mis_ventas_mes }}</p>
+                            <a href="#" class="btn btn-success">Ver Mis Ventas</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- === VISTA PARA MECÁNICO === -->
+        {% if usuario.rol.nombre == 'Mecánico' %}
+            <div class="row">
+                <div class="col-md-12 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-list-task"></i> Mis Tareas Asignadas</h5>
+                            <p class="card-text fs-4">{{ mis_tareas_asignadas }}</p>
+                            <a href="#" class="btn btn-info">Ver mis Tareas</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% else %}
+        <p>No tienes un rol asignado. Contacta al administrador.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{% if usuario.rol.nombre == 'Dueño' and ventas_sucursal_labels %}
+<script>
+    const ctx = document.getElementById('ventasSucursalChart');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ ventas_sucursal_labels|safe }},
+            datasets: [{
+                label: 'Ventas ($)',
+                data: {{ ventas_sucursal_data|safe }},
+                backgroundColor: 'rgba(0, 123, 255, 0.5)',
+                borderColor: 'rgba(0, 123, 255, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

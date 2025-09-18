@@ -1,0 +1,53 @@
+{% extends "gestion/base.html" %}
+
+{% block title %}Contabilidad - ERP Mi Negocio{% endblock %}
+
+{% block page_title %}Módulo de Contabilidad{% endblock %}
+
+{% block content %}
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title">Registro de Transacciones</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Descripción</th>
+                        <th>Monto</th>
+                        <th>Sucursal</th>
+                        <th>Creado por</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaccion in transacciones %}
+                    <tr>
+                        <td>{{ transaccion.fecha|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% if transaccion.tipo == 'ingreso' %}
+                                <span class="badge bg-success">Ingreso</span>
+                            {% else %}
+                                <span class="badge bg-danger">Gasto</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ transaccion.descripcion }}</td>
+                        <td>${{ transaccion.monto|floatformat:2 }}</td>
+                        <td>{{ transaccion.sucursal.nombre }}</td>
+                        <td>{{ transaccion.creado_por.username }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center">No hay transacciones registradas.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
